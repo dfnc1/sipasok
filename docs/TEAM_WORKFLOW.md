@@ -4,36 +4,55 @@ Dokumen ini mengikat seluruh persyaratan kolaborasi Git, personalisasi individua
 
 ---
 
-## 1. Pembagian Tanggung Jawab 4 Anggota (Kode + Laporan)
+## 1. Pembagian Tanggung Jawab 4 Anggota (2 Backend Python + 2 Frontend Next.js)
 
-| Anggota | Branch Git | Modul Kode (Wajib Atas Nama Sendiri) | Bagian Laporan Kelompok |
-| :--- | :--- | :--- | :--- |
-| **Anggota 1** | `feat/auth-db` | Skema DB 7 tabel 3NF (`models.py`), `core/security.py`, Login 3 role & CRUD User (`auth.py`, `/login`, `/users`) | Analisis kebutuhan (aktor, 8 fungsional, 4 non-fungsional), ERD 3NF + bukti normalisasi, keamanan |
-| **Anggota 2** | `feat/spk-wp` | CRUD Kriteria/Skala/Bobot dinamis & Kalkulator WP (`spk.py`, `wp_service.py`, `/kriteria`, `/spk-wp`) | Diagram Konteks, DFD Level 1, Use Case Diagram, adaptasi `[A1]`, perhitungan manual WP kelompok |
-| **Anggota 3** | `feat/ml-prediksi` | Pipeline 2 model ML (MLP & Decision Tree, 70:30 & 80:20, Simulasi NIM) & Mode Pengguna (`ml.py`, `ml_service.py`, `/evaluasi-ml`, `/prediksi`) | Adaptasi `[A3]`, `[A4]`, `[A6]`, tabel perbandingan 2 model, confusion matrix, evaluasi vs 10 manual, Refleksi #3 |
-| **Anggota 4** | `feat/supplier-laporan` | CRUD Supplier & Penilaian dinamis, Import Excel 1-klik, Ekspor PDF/Excel (`alternatif.py`, `import_service.py`, `export_service.py`, `/supplier`) | Profil 2 UMKM makanan, pra-pemrosesan 61 data, editor akhir laporan 12–15 halaman, bukti kunjungan & lampiran AI |
+| Peran / Anggota | Fokus Bahasa | Modul Kode (Wajib Atas Nama Sendiri di Git) | Bagian Laporan Kelompok |
+| :--- | :---: | :--- | :--- |
+| **Anggota 1 (BE 1 — Inti SPK & ML)** | Python | Fondasi `backend/` + 7 tabel 3NF (`models.py`, `core/*`), Engine SPK WP dinamis (`spk.py`, `wp_service.py`), Pipeline ML & Colab (`ml.py`, `ml_service.py`) | Arsitektur sistem, ERD 3NF + bukti normalisasi, adaptasi `[A1][A3][A4][A6]`, evaluasi ML & Refleksi #3 |
+| **Anggota 2 (BE 2 — Auth, Supplier & Ekspor)** | Python | Login JWT & RBAC 3 role (`auth.py`), CRUD 61 Supplier + Import Excel & Ekspor PDF/Excel (`alternatif.py`, `import_service.py`, `export_service.py`), tes keamanan | Analisis kebutuhan (aktor, 8 fungsional, 4 non-fungsional), keamanan RBAC, pra-pemrosesan 61 data |
+| **Anggota 3 (FE 1 — Operasional)** | Next.js | Fondasi `frontend/` (`AppShell`, `lib/api.ts`, `auth-context.tsx`), halaman `/login`, `/users`, `/supplier`, integrasi tombol ekspor & polesan responsif | Use Case Diagram, profil 2 UMKM makanan & bukti kunjungan, editor akhir laporan 12–15 halaman & lampiran AI |
+| **Anggota 4 (FE 2 — SPK & Prediksi)** | Next.js | Halaman `/kriteria`, `/spk-wp`, `/evaluasi-ml` (perbandingan 2 model & Simulasi NIM), `/prediksi` (**Mode Pengguna**) | Diagram Konteks, DFD Level 1, dokumentasi skenario demo 10 menit & kompilasi UAT |
 
 *(Pertanyaan Refleksi #1 dan #2 didiskusikan bersama seluruh anggota.)*
 
 ---
 
-## 2. Aturan Git & Strategi Commit 2 Minggu
+## 2. Antrean 16 Commit Bergantian (2 Minggu — 4 Commit per Anggota)
 Syarat PDF: **minimal 10 commit tersebar selama 2 minggu, atas nama masing-masing anggota**, dan tiap anggota punya **1 modul/fitur tercatat atas nama sendiri**.
 
-1. **Setup Identitas Git Lokal (wajib di laptop masing-masing):**
+1. **Setup Identitas Git Lokal (wajib di laptop masing-masing sebelum commit):**
    ```bash
    git config user.name "Nama Lengkap Anggota"
    git config user.email "email-github-anggota@example.com"
    ```
-2. **Urutan Kerja:**
-   - **Hari 1–2:** Anggota 1 menginisialisasi kerangka repo, `models.py`, `database.py`, `main.py`, dan `AppShell.tsx` lalu push ke `main`.
-   - **Hari 3–12:** Semua anggota `git pull origin main`, membuat branch masing-masing (`feat/auth-db`, `feat/spk-wp`, `feat/ml-prediksi`, `feat/supplier-laporan`), dan melakukan minimal **3–4 commit bertahap di hari berbeda** (kerangka $\rightarrow$ logika/API $\rightarrow$ halaman UI $\rightarrow$ tes & perbaikan bug).
-   - **Hari 12–13:** Merge via Pull Request ke `main`, jalankan integrasi penuh + simulasi **Demo 10 Menit**.
-3. **Konvensi Pesan Commit:**
-   - `feat(auth): tambah endpoint login JWT dan middleware RBAC 3 role`
-   - `feat(spk): implementasi kalkulator WP dinamis vektor S dan V`
-   - `feat(ml): tambah pipeline MLP vs DecisionTree split 70:30 dan 80:20`
-   - `feat(supplier): tambah fitur import Excel Multi-UMKM dan ekspor PDF`
+2. **Alur Bergantian (Anti Bentrok):**
+   ```bash
+   git pull origin main
+   # kerjakan file sesuai nomor commit giliran
+   git add .
+   git commit -m "<salin pesan commit di tabel>"
+   git push origin main
+   ```
+3. **Jadwal 16 Commit Berurutan:**
+
+| No | Hari | Giliran | Lingkup File / Fitur | Pesan Commit |
+| :-: | :-: | :--- | :--- | :--- |
+| **#1** | H1 | Anggota 1 (BE 1) | Struktur repo, dokumentasi, `.env.example`, `.gitignore` | `chore: initialize SiPasok project structure, docs, and gitignore` |
+| **#2** | H1 | Anggota 1 (BE 1) | Fondasi `backend/`: `requirements.txt`, `app/core/*`, `database.py`, `models.py` (7 tabel 3NF), `main.py` + 4 router stub, tes fondasi | `feat(backend): setup FastAPI core, security config, and 3NF database models` |
+| **#3** | H2 | Anggota 3 (FE 1) | Fondasi `frontend/`: Next.js + Tailwind + token `DESIGN.md`, `lib/api.ts`, `auth-context.tsx`, `components/AppShell.tsx` | `feat(frontend): initialize Next.js layout, design tokens, and API client` |
+| **#4** | H3 | Anggota 2 (BE 2) | Auth & RBAC 3 role: `schemas/auth.py`, `routers/auth.py`, seed admin awal | `feat(auth): implement JWT login, 3-role RBAC, and user management API` |
+| **#5** | H4 | Anggota 3 (FE 1) | Halaman `/login` & `/users` | `feat(ui-auth): add login page and admin user management view` |
+| **#6** | H5 | Anggota 1 (BE 1) | SPK WP dinamis: `schemas/spk.py`, `routers/spk.py`, `services/wp_service.py`, `tests/test_wp_engine.py` | `feat(spk): implement dynamic criteria CRUD and Weighted Product calculator` |
+| **#7** | H6 | Anggota 4 (FE 2) | Halaman `/kriteria` (CRUD kriteria, skala 1–5, cost/benefit, bobot & justifikasi) | `feat(ui-kriteria): build dynamic criteria and rating scale management page` |
+| **#8** | H7 | Anggota 2 (BE 2) | Data Supplier & Import Excel: `schemas/alternatif.py`, `routers/alternatif.py`, `services/import_service.py` | `feat(supplier): add supplier CRUD, dynamic ratings, and Excel importer` |
+| **#9** | H8 | Anggota 3 (FE 1) | Halaman `/supplier` (tabel 61 alternatif, penilaian dinamis, import Excel 1-klik) | `feat(ui-supplier): build supplier table, dynamic scoring form, and Excel import` |
+| **#10** | H9 | Anggota 4 (FE 2) | Halaman `/spk-wp` (ranking, vektor S & V, filter kategori, tombol hitung ulang) | `feat(ui-spk): add Weighted Product ranking dashboard and recalculation trigger` |
+| **#11** | H10 | Anggota 2 (BE 2) | Ekspor laporan: `services/export_service.py` + endpoint PDF & Excel | `feat(export): add PDF and Excel SPK report exporter with formula sanitization` |
+| **#12** | H11 | Anggota 1 (BE 1) | ML & Colab (setelah data + 10 manual lengkap): `notebooks/`, `schemas/ml.py`, `services/ml_service.py`, `routers/ml.py`, `tests/test_ml_pipeline.py` | `feat(ml): add MLP vs Decision Tree pipeline, NIM simulation, and user-mode API` |
+| **#13** | H12 | Anggota 4 (FE 2) | Halaman `/evaluasi-ml` (tabel 2 model, confusion matrix, evaluasi vs 10 manual, Simulasi NIM) | `feat(ui-ml): add ML model comparison, confusion matrix, and NIM simulator page` |
+| **#14** | H12 | Anggota 4 (FE 2) | Halaman `/prediksi` (**Mode Pengguna** tanpa input bobot) | `feat(ui-prediksi): build user-mode supplier prediction page without weight input` |
+| **#15** | H13 | Anggota 2 (BE 2) | Tes keamanan & data: `tests/test_auth_rbac.py`, `tests/test_import_export.py` | `test(backend): add RBAC authorization and import-export security tests` |
+| **#16** | H14 | Anggota 3 (FE 1) | Integrasi tombol ekspor PDF/Excel di `/spk-wp`, cek responsif & polesan Demo 10 Menit | `chore(ui): wire PDF/Excel export actions and polish responsive layout for demo` |
 
 ---
 
