@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import io
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
@@ -16,6 +19,7 @@ from app.schemas.alternatif import (
     BulkDefaultResponse,
     ImportExcelSummary,
 )
+from app.services.export_service import generate_excel_report, generate_pdf_report
 from app.services.import_service import import_multi_umkm_excel, upsert_penilaian_for_alt
 
 router = APIRouter(tags=["Alternatif & Laporan"])
@@ -244,3 +248,31 @@ async def import_excel(
         alternatif_diperbarui=summary.alternatif_diperbarui,
     )
     return summary
+
+
+@router.get("/laporan/export/excel")
+def export_laporan_excel(
+    user: User = Depends(require_roles("admin", "pimpinan")),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    content = generate_excel_report(db)
+    log_security_event("export_excel", actor_id=user.id_user)
+    return StreamingResponse(
+        io.BytesIO(content),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="Laporan_SPK_SiPasok.xlsx"'},
+    )
+
+
+@router.get("/laporan/export/pdf")
+def export_laporan_pdf(
+    user: User = Depends(require_roles("admin", "pimpinan")),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    content = generate_pdf_report(db)
+    log_security_event("export_pdf", actor_id=user.id_user)
+    return StreamingResponse(
+        io.BytesIO(content),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="Laporan_SPK_SiPasok.pdf"'},
+    )
