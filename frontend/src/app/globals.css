@@ -141,7 +141,7 @@ h3 {
 
 .btn-secondary {
   background: white;
-  border-color: var(--border);
+  border-color: #78716C;
   color: var(--text-primary);
 }
 
@@ -154,7 +154,7 @@ h3 {
   min-height: 44px;
   padding: 10px 12px;
   background: white;
-  border: 1px solid var(--border);
+  border: 1px solid #78716C;
   border-radius: var(--radius-input);
   color: var(--text-primary);
   transition: border-color 150ms ease;

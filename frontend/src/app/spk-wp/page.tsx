@@ -6,6 +6,7 @@ import AppShell from "@/components/AppShell";
 import StatusBadge from "@/components/StatusBadge";
 import {
   apiFetch,
+  apiDownload,
   ApiError,
   type LabelSPK,
   type WPHasilResponse,
@@ -55,11 +56,13 @@ function formatSignedWeight(value: number): string {
 export default function SpkWpPage() {
   const { user, loading: authLoading } = useAuth();
   const canRecalc = user?.role === "admin" || user?.role === "penilai";
+  const canExport = user?.role === "admin" || user?.role === "pimpinan";
   const captionId = useId();
 
   const [data, setData] = useState<WPHasilExtended | null>(null);
   const [loading, setLoading] = useState(true);
   const [calculating, setCalculating] = useState(false);
+  const [exporting, setExporting] = useState<"pdf" | "excel" | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -121,6 +124,36 @@ export default function SpkWpPage() {
       setError(getErrorMessage(err));
     } finally {
       setCalculating(false);
+    }
+  }
+
+  async function handleExport(format: "pdf" | "excel") {
+    if (!canExport || exporting !== null) {
+      return;
+    }
+
+    setExporting(format);
+    setError("");
+    setNotice("");
+
+    try {
+      if (format === "excel") {
+        await apiDownload(
+          "/api/laporan/export/excel",
+          "Laporan_SPK_SiPasok.xlsx"
+        );
+        setNotice("Laporan Excel berhasil diunduh.");
+      } else {
+        await apiDownload(
+          "/api/laporan/export/pdf",
+          "Laporan_SPK_SiPasok.pdf"
+        );
+        setNotice("Laporan PDF berhasil diunduh.");
+      }
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setExporting(null);
     }
   }
 
@@ -281,7 +314,27 @@ export default function SpkWpPage() {
                 {calculating ? "Menghitung..." : "Hitung Ulang WP"}
               </button>
             )}
-            {/* Slot tombol Unduh Excel & Unduh PDF disambungkan pada Commit #16 */}
+            {canExport && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void handleExport("excel")}
+                  disabled={exporting !== null}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[#78716C] bg-white px-3.5 text-sm font-medium text-[#1C1917] hover:bg-[#FAF9F6] active:bg-[#EFECE5] disabled:opacity-60"
+                >
+                  {exporting === "excel" ? "Mengunduh..." : "Unduh Excel"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handleExport("pdf")}
+                  disabled={exporting !== null}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[#78716C] bg-white px-3.5 text-sm font-medium text-[#1C1917] hover:bg-[#FAF9F6] active:bg-[#EFECE5] disabled:opacity-60"
+                >
+                  {exporting === "pdf" ? "Mengunduh..." : "Unduh PDF"}
+                </button>
+              </>
+            )}
           </div>
         </div>
 

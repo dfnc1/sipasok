@@ -696,14 +696,14 @@ export default function SupplierPage() {
                               <button
                                 type="button"
                                 onClick={() => openEditForm(supplier)}
-                                className="font-medium text-green-900 underline underline-offset-2"
+                                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#78716C] bg-white px-3 py-2 text-sm font-medium text-[#1C1917] hover:bg-[#F3EFE8]"
                               >
                                 Edit
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setDeleteTarget(supplier)}
-                                className="font-medium text-red-700 underline underline-offset-2"
+                                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#991B1B] bg-white px-3 py-2 text-sm font-medium text-[#991B1B] hover:bg-[#FEF2F2]"
                               >
                                 Hapus
                               </button>
@@ -819,7 +819,7 @@ export default function SupplierPage() {
                     className="block"
                   >
                     <span className="mb-1 block text-sm font-medium text-stone-800">
-                      {criterion.kode_kriteria} — {criterion.nama_kriteria}
+                      {criterion.kode_kriteria} · {criterion.nama_kriteria}
                     </span>
                     <select
                       value={
@@ -922,7 +922,7 @@ export default function SupplierPage() {
 
           {importFile && (
             <p className="text-sm text-stone-600">
-              {importFile.name} — {(importFile.size / 1024 / 1024).toFixed(2)} MB
+              {importFile.name} · {(importFile.size / 1024 / 1024).toFixed(2)} MB
             </p>
           )}
 
@@ -970,7 +970,7 @@ export default function SupplierPage() {
                   key={criterion.id_kriteria}
                   value={criterion.id_kriteria}
                 >
-                  {criterion.kode_kriteria} — {criterion.nama_kriteria}
+                  {criterion.kode_kriteria} · {criterion.nama_kriteria}
                 </option>
               ))}
             </select>

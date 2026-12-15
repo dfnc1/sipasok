@@ -65,12 +65,12 @@ function getErrorMessage(error: unknown): string {
 }
 
 function formatDate(value?: string): string {
-  if (!value) return "—";
+  if (!value) return "-";
 
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
-    return "—";
+    return "-";
   }
 
   return date.toLocaleDateString("id-ID", {
@@ -425,7 +425,7 @@ export default function UsersPage() {
               Daftar akun pengguna SiPasok beserta peran dan tindakan.
             </caption>
 
-            <thead className="bg-[#F3EFE8] text-xs uppercase tracking-wide text-[#57534E]">
+            <thead className="bg-[#F3EFE8] text-xs text-[#57534E]">
               <tr>
                 <th scope="col" className="px-5 py-4">
                   Username
@@ -530,7 +530,7 @@ export default function UsersPage() {
                             <button
                               type="button"
                               onClick={() => openDeleteDialog(item)}
-                              className="min-h-11 rounded-lg border border-[#FECACA] px-3 py-2 text-xs font-semibold text-[#991B1B] transition hover:bg-[#FEF2F2]"
+                              className="min-h-11 rounded-lg border border-[#991B1B] px-3 py-2 text-xs font-semibold text-[#991B1B] transition hover:bg-[#FEF2F2]"
                               aria-label={`Hapus pengguna ${item.username}`}
                             >
                               Hapus

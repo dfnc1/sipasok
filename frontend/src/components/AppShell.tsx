@@ -3,7 +3,7 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import type { Role } from "@/lib/api";
 
@@ -90,14 +90,25 @@ export default function AppShell({
   const { user, loading, logout } = useAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const shouldReturnFocusRef = useRef(false);
 
   const hasAccess =
     !allowedRoles ||
     (user !== null && allowedRoles.includes(user.role));
 
   const closeMobileMenu = () => {
+    shouldReturnFocusRef.current = true;
     setMobileMenuOpen(false);
   };
+
+  // Mengembalikan fokus ke tombol Menu setelah drawer ditutup.
+  useEffect(() => {
+    if (!mobileMenuOpen && shouldReturnFocusRef.current) {
+      shouldReturnFocusRef.current = false;
+      menuButtonRef.current?.focus();
+    }
+  }, [mobileMenuOpen]);
 
   // Menutup menu ketika pengguna menekan Escape.
   useEffect(() => {
@@ -196,7 +207,7 @@ export default function AppShell({
       <aside
         id="main-navigation"
         aria-label="Sidebar navigasi"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[236px] flex-col border-r border-[#E5E0D8] bg-white transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-[100svh] w-[236px] flex-col overflow-hidden border-r border-[#E5E0D8] bg-white transition-transform duration-200 lg:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -273,11 +284,12 @@ export default function AppShell({
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
+              ref={menuButtonRef}
               aria-label="Buka menu navigasi"
               aria-expanded={mobileMenuOpen}
               aria-controls="main-navigation"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-lg border border-[#E5E0D8] px-3 py-2 text-lg lg:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#78716C] px-3 py-2 text-lg lg:hidden"
             >
               ☰
             </button>
@@ -313,7 +325,7 @@ export default function AppShell({
             <button
               type="button"
               onClick={logout}
-              className="rounded-lg border border-[#E5E0D8] px-3 py-2 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#F3EFE8] hover:text-[#991B1B]"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#78716C] px-3 py-2 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#F3EFE8] hover:text-[#991B1B]"
               title="Keluar dari aplikasi"
             >
               Keluar
