@@ -127,15 +127,15 @@ npx tsc --noEmit
 - [docs/DATABASE_3NF.md](./docs/DATABASE_3NF.md) — Skema 7 tabel 3NF dinamis (tabel skala dipisah dari penilaian) dan bukti normalisasi.
 - [docs/API_CONTRACT.md](./docs/API_CONTRACT.md) — Kontrak endpoint REST API per modul anggota beserta aturan RBAC.
 - [docs/SECURITY.md](./docs/SECURITY.md) — Kontrol keamanan fail-closed (OWASP / SSDF), proteksi upload/ekspor, dan privasi data UMKM.
-- [docs/TEAM_WORKFLOW.md](./docs/TEAM_WORKFLOW.md) — Pembagian 4 anggota, aturan branch & commit 2 minggu, tugas individual NIM, template jurnal & UAT.
+- [docs/TEAM_WORKFLOW.md](./docs/TEAM_WORKFLOW.md) — Pembagian 4 anggota, aturan commit 2 minggu, tugas individual NIM, template jurnal & UAT.
 
 ## Pembagian 4 Anggota (1 Repo, 4 Modul)
-| Anggota | Branch Git | Wilayah Backend (`backend/app/`) | Wilayah Frontend (`frontend/src/app/`) |
-| :--- | :--- | :--- | :--- |
-| **Anggota 1** | `feat/auth-db` | `database.py`, `models.py`, `core/security.py`, `routers/auth.py` | `login/`, `users/` |
-| **Anggota 2** | `feat/spk-wp` | `routers/spk.py`, `services/wp_service.py` | `kriteria/`, `spk-wp/` |
-| **Anggota 3** | `feat/ml-prediksi` | `routers/ml.py`, `services/ml_service.py` | `evaluasi-ml/`, `prediksi/` |
-| **Anggota 4** | `feat/supplier-laporan` | `routers/alternatif.py`, `services/import_service.py`, `services/export_service.py` | `supplier/` (+ ekspor PDF/Excel) |
+| Anggota | Wilayah Backend (`backend/app/`) | Wilayah Frontend (`frontend/src/app/`) |
+| :--- | :--- | :--- |
+| **Anggota 1** | `database.py`, `models.py`, `core/security.py`, `routers/auth.py` | `login/`, `users/` |
+| **Anggota 2** | `routers/spk.py`, `services/wp_service.py` | `kriteria/`, `spk-wp/` |
+| **Anggota 3** | `routers/ml.py`, `services/ml_service.py` | `evaluasi-ml/`, `prediksi/` |
+| **Anggota 4** | `routers/alternatif.py`, `services/import_service.py`, `services/export_service.py` | `supplier/` (+ ekspor PDF/Excel) |
 
 ## Aturan Cepat Sebelum Ngoding
 1. Salin `.env.example` menjadi `.env` dan isi `JWT_SECRET_KEY` acak minimal 32 karakter (jangan pernah commit `.env`).
