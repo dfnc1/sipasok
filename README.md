@@ -8,6 +8,17 @@ SiPasok adalah aplikasi web UAS Berbasis Project Mata Kuliah **Sistem Informasi*
 
 ---
 
+## Fitur Utama
+- **SPK Weighted Product dinamis:** kriteria, bobot, dan skala `1`–`5` dibaca dari database; mengubah bobot atau menambah kriteria langsung tercermin saat hitung ulang WP tanpa mengubah kode.
+- **Manajemen supplier:** CRUD alternatif/supplier, isi nilai massal (bulk default), dan impor Excel `.xlsx` (sheet `Data_Tawaran` + opsional `Skala_Kriteria`).
+- **Laporan PDF & Excel:** unduh hasil perangkingan WP dalam format PDF dan Excel.
+- **Evaluasi ML:** latih dan bandingkan `MLP_Backprop` vs `DecisionTree` pada split `70:30` dan `80:20` (akurasi, presisi, recall, F1, confusion matrix), lalu pilih model aktif.
+- **Simulasi NIM:** eksperimen ML dengan `random_state` dan split berbasis 4 digit terakhir NIM tanpa mengubah model aktif.
+- **Mode Pengguna (Prediksi):** prediksi kelas kelayakan supplier (`Utama` / `Cadangan` / `Skip`) beserta probabilitasnya tanpa perlu memasukkan bobot.
+- **RBAC & keamanan:** 3 peran (`admin`, `penilai`, `pimpinan`), JWT + bcrypt, validasi unggahan, dan konfigurasi fail-closed.
+
+---
+
 ## Tech Stack
 - **Frontend (`frontend/`):** Next.js (App Router, TypeScript, Tailwind CSS)
 - **Backend (`backend/`):** Python FastAPI, SQLAlchemy, Pydantic, PyJWT + bcrypt, `scikit-learn`, `pandas`, `openpyxl`, `reportlab`
@@ -116,6 +127,62 @@ npx tsc --noEmit
 - **Frontend error CORS / gagal memanggil API:** pastikan backend aktif di `http://127.0.0.1:8000`, frontend di `http://localhost:3000`, dan `ALLOWED_ORIGINS` memuat kedua origin tersebut.
 - **Port sudah dipakai:** ganti port backend (`--port 8000`) lalu sesuaikan `NEXT_PUBLIC_API_BASE_URL` dan `ALLOWED_ORIGINS`, atau jalankan frontend di port lain (`npm run dev -- -p 3001`) dan tambahkan `http://localhost:3001` ke `ALLOWED_ORIGINS`.
 - **Reset data lokal:** hentikan backend, hapus `backend/data/sipasok.db` dan file `backend/data/models/*.joblib` (sisakan `.gitkeep`), lalu ulangi `python -m app.services.seed_service`.
+
+---
+
+## Peran Pengguna & Hak Akses
+
+| Peran | Halaman yang Dapat Diakses | Aksi Utama |
+| :--- | :--- | :--- |
+| **admin** | Semua halaman (`/users`, `/kriteria`, `/supplier`, `/spk-wp`, `/evaluasi-ml`, `/prediksi`) | Kelola user, tambah/ubah/hapus kriteria & bobot/skala, kelola supplier, isi nilai massal, impor Excel, hitung WP, latih & pilih model ML, ekspor laporan, prediksi |
+| **penilai** | `/kriteria`, `/supplier`, `/spk-wp`, `/prediksi` | Tambah/ubah/hapus supplier, impor Excel, hitung WP, prediksi; kriteria hanya dapat dilihat |
+| **pimpinan** | `/kriteria`, `/supplier`, `/spk-wp`, `/evaluasi-ml`, `/prediksi` | Lihat data & hasil evaluasi ML, unduh laporan PDF/Excel, prediksi; tanpa aksi ubah data |
+
+> Pembatasan akses ditegakkan di sisi server (RBAC pada endpoint FastAPI), bukan hanya disembunyikan di antarmuka.
+
+---
+
+## Alur Uji Cepat (Skenario Demo)
+
+Setelah data kriteria dan supplier terisi (lihat langkah 4 di atas), alur berikut bisa dipakai untuk mencoba fitur inti:
+
+1. **Hitung WP:** login sebagai `admin` atau `penilai`, buka `/spk-wp`, klik **Hitung Ulang WP**, lalu coba **Unduh Excel** dan **Unduh PDF** sebagai `admin`/`pimpinan`.
+2. **Ubah bobot dinamis:** di `/kriteria`, ubah bobot salah satu kriteria, lalu kembali ke `/spk-wp` dan klik **Hitung Ulang WP**. Nilai vektor `V` dan peringkat ikut berubah.
+3. **Tambah kriteria dinamis:** tambahkan kriteria baru di `/kriteria`, isi nilainya untuk semua supplier lewat **Isi Nilai Massal** di `/supplier`, lalu klik **Latih Model** di `/evaluasi-ml`. Pipeline ML otomatis memakai jumlah kriteria aktif.
+4. **Evaluasi ML:** di `/evaluasi-ml`, latih model lalu bandingkan `MLP_Backprop` vs `DecisionTree` (`70:30` dan `80:20`) serta pilih model aktif.
+5. **Simulasi NIM:** jalankan simulasi dengan 4 digit NIM sebagai `random_state` dan pilihan split; model aktif tidak berubah.
+6. **Mode Pengguna:** buka `/prediksi`, isi nilai kriteria supplier tanpa bobot, lalu lihat kelas prediksi (`Utama`/`Cadangan`/`Skip`) dan probabilitasnya.
+7. **Uji RBAC:** login sebagai `penilai` atau `pimpinan` untuk memastikan menu dan aksi yang tidak diizinkan tidak tersedia/ditolak backend.
+
+---
+
+## Struktur Proyek
+
+```text
+sipasok/
+├── backend/
+│   ├── app/
+│   │   ├── core/          # konfigurasi env, JWT/bcrypt, logging keamanan
+│   │   ├── routers/       # endpoint REST API (auth, spk, alternatif, ml)
+│   │   ├── schemas/       # skema validasi Pydantic
+│   │   ├── services/      # logika WP, impor/ekspor, ML, seed admin
+│   │   ├── database.py    # koneksi & inisialisasi SQLite
+│   │   ├── models.py      # 7 entitas 3NF SQLAlchemy
+│   │   └── main.py        # aplikasi FastAPI & middleware keamanan
+│   ├── data/              # database lokal & artefak model (tidak di-commit)
+│   ├── tests/             # tes pytest (core, RBAC, WP, impor/ekspor, ML)
+│   └── requirements.txt
+├── frontend/
+│   └── src/
+│       ├── app/           # halaman Next.js (login, users, kriteria, supplier, spk-wp, evaluasi-ml, prediksi)
+│       ├── components/    # AppShell, modal/dialog, badge
+│       └── lib/           # API client, auth context, utilitas
+├── notebooks/             # notebook eksperimen ML
+├── docs/                  # arsitektur, 3NF, kontrak API, keamanan, alur tim
+└── .env.example
+```
+
+Dokumentasi interaktif seluruh endpoint tersedia di Swagger `http://127.0.0.1:8000/docs` saat backend berjalan; kontrak lengkapnya ada di [docs/API_CONTRACT.md](./docs/API_CONTRACT.md).
 
 ---
 
