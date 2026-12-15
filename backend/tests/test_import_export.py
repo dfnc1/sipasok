@@ -6,10 +6,12 @@ from pathlib import Path
 import openpyxl
 from fastapi.testclient import TestClient
 
+from sqlalchemy import func, select
+
 from app.core.config import Settings
 from app.core.security import hash_password
 from app.main import create_app
-from app.models import User
+from app.models import Penilaian, User
 from app.services.export_service import sanitize_spreadsheet_cell
 
 TEST_SECRET = "import-export-test-secret-minimal-32-chars-2026"
@@ -339,3 +341,50 @@ def test_pdf_export_valid_and_400_without_wp(tmp_path: Path) -> None:
         assert pdf.status_code == 200, pdf.text
         assert "application/pdf" in pdf.headers["content-type"]
         assert pdf.content.startswith(b"%PDF-")
+
+
+def test_update_and_bulk_default_replace_rating_without_duplicates(tmp_path: Path) -> None:
+    app = create_app(_make_settings(tmp_path))
+    with TestClient(app) as client:
+        _seed_three_roles(app)
+        h_admin = _login(client, "admin", "AdminPass123!")
+
+        c1 = _create_kriteria(client, h_admin, "C1", "Harga Bahan", "cost", 4.0)
+        alt = _create_alternatif(client, h_admin, "SUP-01", "Ayam", {"C1": 3})
+
+        # Update C1 from 3 -> 4 must overwrite the existing rating row rather than duplicating
+        upd = client.put(
+            f"/api/alternatif/{alt['id_alternatif']}",
+            headers=h_admin,
+            json={"nilai_kriteria": {"C1": 4}},
+        )
+        assert upd.status_code == 200, upd.text
+        assert upd.json()["nilai_kriteria"] == {"C1": 4}
+
+        with app.state.session_factory() as db:
+            total_rows = db.scalar(select(func.count()).select_from(Penilaian))
+            assert total_rows == 1
+
+        # bulk-default with different nilai_skala and only_missing=True must skip existing rating
+        skip_res = client.post(
+            "/api/penilaian/bulk-default",
+            headers=h_admin,
+            json={"id_kriteria": c1["id_kriteria"], "nilai_skala": 2, "only_missing": True},
+        )
+        assert skip_res.status_code == 200, skip_res.text
+        assert skip_res.json() == {"kode_kriteria": "C1", "nilai_skala": 2, "diisi": 0, "dilewati": 1}
+
+        # bulk-default with only_missing=False must overwrite in-place with no duplicate rows
+        overwrite_res = client.post(
+            "/api/penilaian/bulk-default",
+            headers=h_admin,
+            json={"id_kriteria": c1["id_kriteria"], "nilai_skala": 2, "only_missing": False},
+        )
+        assert overwrite_res.status_code == 200, overwrite_res.text
+        assert overwrite_res.json() == {"kode_kriteria": "C1", "nilai_skala": 2, "diisi": 1, "dilewati": 0}
+
+        listed = client.get("/api/alternatif", headers=h_admin).json()
+        assert listed[0]["nilai_kriteria"] == {"C1": 2}
+        with app.state.session_factory() as db:
+            total_rows = db.scalar(select(func.count()).select_from(Penilaian))
+            assert total_rows == 1

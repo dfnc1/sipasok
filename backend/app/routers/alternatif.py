@@ -180,16 +180,20 @@ def bulk_default_penilaian(
     dilewati = 0
     for alt in db.scalars(select(Alternatif)).all():
         existing = db.scalar(
-            select(Penilaian).where(
+            select(Penilaian)
+            .join(SkalaPenilaian, Penilaian.id_skala == SkalaPenilaian.id_skala)
+            .where(
                 Penilaian.id_alternatif == alt.id_alternatif,
-                Penilaian.id_skala == skala.id_skala,
+                SkalaPenilaian.id_kriteria == kriteria.id_kriteria,
             )
         )
         if existing is not None:
             if body.only_missing:
                 dilewati += 1
             else:
+                existing.id_skala = skala.id_skala
                 existing.id_penilai = admin.id_user
+                diisi += 1
         else:
             db.add(
                 Penilaian(

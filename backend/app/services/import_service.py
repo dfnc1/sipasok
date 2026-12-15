@@ -95,9 +95,11 @@ def upsert_penilaian_for_alt(
         if skala is None:
             raise _bad_request(f"Skala nilai {nilai} untuk kriteria '{kode}' tidak ditemukan.")
         existing = db.scalar(
-            select(Penilaian).where(
+            select(Penilaian)
+            .join(SkalaPenilaian, Penilaian.id_skala == SkalaPenilaian.id_skala)
+            .where(
                 Penilaian.id_alternatif == alt.id_alternatif,
-                Penilaian.id_skala == skala.id_skala,
+                SkalaPenilaian.id_kriteria == kriteria.id_kriteria,
             )
         )
         if existing is None:
@@ -109,6 +111,7 @@ def upsert_penilaian_for_alt(
                 )
             )
         else:
+            existing.id_skala = skala.id_skala
             existing.id_penilai = penilai_id
 
 

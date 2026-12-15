@@ -122,10 +122,9 @@ export interface ImportExcelSummary {
 // =========================================================
 
 export interface ClassMetricOut {
-  label: LabelSPK | string;
   precision: number;
   recall: number;
-  f1_score: number;
+  f1: number;
   support: number;
 }
 
@@ -138,27 +137,33 @@ export interface EvaluasiModelOut {
   precision_macro: number;
   recall_macro: number;
   f1_macro: number;
-  per_class_metrics: ClassMetricOut[];
+  per_class_metrics: Record<string, ClassMetricOut>;
   confusion_matrix: number[][];
+  classes: string[];
   akurasi_vs_manual: number | null;
   manual_count: number;
   feature_codes: string[];
   is_active_model: boolean;
-  trained_by?: number;
-  trained_at?: string;
+  trained_at: string;
 }
 
 export interface ManualComparisonRow {
-  id_alternatif: number;
   kode_tawaran: string;
-  keputusan_manual: LabelSPK | null;
-  label_prediksi?: LabelSPK;
-  cocok?: boolean;
+  umkm_asal: string | null;
+  barang: string;
+  label_spk: string;
+  keputusan_manual: string;
+  prediksi_model: string;
+  cocok: boolean;
 }
 
 export interface EvaluasiListResponse {
+  active_model: EvaluasiModelOut | null;
   items: EvaluasiModelOut[];
-  manual_comparison?: ManualComparisonRow[];
+  manual_comparison: ManualComparisonRow[];
+  manual_match_count: number;
+  manual_total_count: number;
+  manual_accuracy: number | null;
 }
 
 // =========================================================
@@ -167,22 +172,23 @@ export interface EvaluasiListResponse {
 
 export interface SimulasiNIMModelResult {
   nama_model: string;
-  split_ratio: string;
-  random_state: number;
   akurasi: number;
   precision_macro: number;
   recall_macro: number;
   f1_macro: number;
-  confusion_matrix?: number[][];
-  per_class_metrics?: ClassMetricOut[];
+  per_class_metrics: Record<string, ClassMetricOut>;
+  confusion_matrix: number[][];
+  classes: string[];
 }
 
 export interface SimulasiNIMResponse {
   nim_last4: string;
   random_state: number;
   split_ratio: string;
-  results: SimulasiNIMModelResult[];
-  [key: string]: unknown;
+  train_size: number;
+  test_size: number;
+  feature_codes: string[];
+  models: SimulasiNIMModelResult[];
 }
 
 // =========================================================
